@@ -133,6 +133,13 @@ public class Main extends JFrame {
             }
         });
 
+        panel.addMouseWheelListener(e -> {
+            if (currentScene == 3 && simulationRenderer != null) {
+                simulationRenderer.zoomByWheel(e.getWheelRotation());
+                panel.repaint();
+            }
+        });
+
         Timer timer = new Timer(16,e -> {
             if(currentScene==3 && simulation!=null) {
                 long now=System.nanoTime();
@@ -153,11 +160,20 @@ public class Main extends JFrame {
     }
 
     private JPanel createEnginePanel() {
-        JPanel p=new JPanel(null);
-        p.setBackground(new Color(10,10,10));
-        p.setBorder(BorderFactory.createLineBorder(Color.WHITE));
+        JPanel p=new JPanel(null) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setComposite(AlphaComposite.SrcOver);
+                g2.setColor(new Color(8, 12, 30, 80));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+                g2.dispose();
+            }
+        };
+        p.setOpaque(false);
+        p.setBorder(BorderFactory.createLineBorder(new Color(100, 100, 180, 180)));
         JLabel title=new JLabel("ПАНЕЛЬ УПРАВЛЕНИЯ");
-        title.setFont(new Font("Arial",Font.BOLD,16)); title.setBounds(18,18,240,28); p.add(title);
+        title.setFont(new Font("Arial",Font.BOLD,16)); title.setForeground(Color.WHITE);
+        title.setBounds(18,18,240,28); p.add(title);
 
         engineButton=new JToggleButton("Двигатель ВЫКЛ");
         engineButton.setBounds(20,70,230,42);
@@ -170,17 +186,21 @@ public class Main extends JFrame {
         });
         p.add(engineButton);
 
-        JLabel thrustLabel=new JLabel("Уровень тяги:"); thrustLabel.setBounds(20,140,230,24); p.add(thrustLabel);
+        JLabel thrustLabel=new JLabel("Уровень тяги:"); thrustLabel.setForeground(Color.WHITE);
+        thrustLabel.setBounds(20,140,230,24); p.add(thrustLabel);
         thrustSlider=new JSlider(0,100,100); thrustSlider.setBounds(12,165,245,48);
         thrustSlider.setMajorTickSpacing(20); thrustSlider.setPaintTicks(true); thrustSlider.setPaintLabels(true);
+        thrustSlider.setOpaque(false); thrustSlider.setForeground(Color.WHITE);
         thrustSlider.addChangeListener(e -> {
             if(simulation!=null) simulation.setThrustFraction(thrustSlider.getValue()/100.0);
             if(thrustValueLabel!=null) thrustValueLabel.setText("Тяга: "+thrustSlider.getValue()+"%");
         });
         p.add(thrustSlider);
-        thrustValueLabel=new JLabel("Тяга: 100%"); thrustValueLabel.setBounds(20,215,230,24); p.add(thrustValueLabel);
+        thrustValueLabel=new JLabel("Тяга: 100%"); thrustValueLabel.setForeground(Color.WHITE);
+        thrustValueLabel.setBounds(20,215,230,24); p.add(thrustValueLabel);
 
-        JLabel directionLabel=new JLabel("Направление тяги:"); directionLabel.setBounds(20,260,230,24); p.add(directionLabel);
+        JLabel directionLabel=new JLabel("Направление тяги:"); directionLabel.setForeground(Color.WHITE);
+        directionLabel.setBounds(20,260,230,24); p.add(directionLabel);
         directionButton=new JToggleButton("Проградно"); directionButton.setBounds(20,290,230,38);
         directionButton.setFocusPainted(false);
         directionButton.addActionListener(e -> {
@@ -189,7 +209,8 @@ public class Main extends JFrame {
             if(simulation!=null) simulation.setPrograde(prograde);
         });
         p.add(directionButton);
-        fuelValueLabel=new JLabel("Топливо: — кг"); fuelValueLabel.setBounds(20,355,230,24); p.add(fuelValueLabel);
+        fuelValueLabel=new JLabel("Топливо: — кг"); fuelValueLabel.setForeground(Color.WHITE);
+        fuelValueLabel.setBounds(20,355,230,24); p.add(fuelValueLabel);
         //JLabel note=new JLabel("  ==  "); note.setFont(new Font("Arial",Font.PLAIN,11));
         //note.setBounds(20,405,240,22); p.add(note);
         return p;

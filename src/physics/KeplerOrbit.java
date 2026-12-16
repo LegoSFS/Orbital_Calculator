@@ -24,8 +24,8 @@ public class KeplerOrbit {
                 || periapsisAltitudeKm < 0.0
                 || apoapsisAltitudeKm < periapsisAltitudeKm) {
             throw new IllegalArgumentException(
-                    "Высоты должны быть конечными и неотрицательными; "
-                            + "апоцентр не может быть ниже перицентра."
+                    "Высоты должны бытьнеотрицательными "
+                            + "а>п"
             );
         }
 
@@ -50,7 +50,7 @@ public class KeplerOrbit {
     public Point2D.Double getPositionAtTime(double timeSeconds) {
 
         if (!Double.isFinite(timeSeconds)) {
-            throw new IllegalArgumentException("Время должно быть конечным числом.");
+            throw new IllegalArgumentException("dhtvz rjytxyjt5");
         }
 
         double meanAnomaly = meanMotionRadPerSecond * timeSeconds;
