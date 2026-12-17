@@ -12,7 +12,7 @@ import physics.OrbitalSimulation;
 import ui.SimulationRenderer;
 
 public class Main extends JFrame {
-    private BufferedImage background, buttonLayout, exitButton, backButton;
+    private BufferedImage background, buttonLayout, exitButton, backButton, leftArrowButtonF, rightArrowButtonF, menuButton;
     private int currentScene = 0;
     private JTextField nameField, dryMassField, fuelMassField, thrustField, ispField;
     private Spacecraft spacecraft;
@@ -20,7 +20,7 @@ public class Main extends JFrame {
     private OrbitalSimulation simulation;
     private SimulationRenderer simulationRenderer;
     private long lastFrameTime;
-    private static final double SIMULATION_SPEED = 900.0;
+    private double SIMULATION_SPEED = 900.0;
     private JPanel enginePanel;
     private JToggleButton engineButton;
     private JToggleButton directionButton;
@@ -34,6 +34,9 @@ public class Main extends JFrame {
             buttonLayout = ImageIO.read(new File("src/sprites/button-layout.png"));
             exitButton = ImageIO.read(new File("src/sprites/exit-button.png"));
             backButton = ImageIO.read(new File("src/sprites/back-button.png"));
+            menuButton = ImageIO.read(new File("src/sprites/menu-button.png"));
+            leftArrowButtonF = ImageIO.read(new File("src/sprites/l-arrow-button-f.png"));
+            rightArrowButtonF = ImageIO.read(new File("src/sprites/r-arrow-button-f.png"));
         } catch (Exception e) {
             throw new RuntimeException("Ошибка загрузки изображений", e);
         }
@@ -98,7 +101,10 @@ public class Main extends JFrame {
                     g.setColor(Color.WHITE); g.setFont(new Font("Arial",Font.BOLD,28));
                     g.drawString("Настройки",560,280); g.drawString("Громкость",560,330);
                 } else if(currentScene==3) {
-                    g.setColor(new Color(5,10,25)); g.fillRect(0,0,getWidth(),getHeight());
+                    g.setColor(new Color(5,10,25));
+                    g.fillRect(0,0,getWidth(),getHeight());
+                    g.drawImage(leftArrowButtonF,1090,1,this);
+                    g.drawImage(rightArrowButtonF,1160,1,this);
                     if(simulationRenderer!=null) {
                         Graphics2D g2=(Graphics2D)g.create();
                         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
@@ -126,6 +132,8 @@ public class Main extends JFrame {
                 } else if((currentScene==1 || currentScene==2)
                         && inside(x,y,70,50,backButton)) currentScene=0;
                 else if(currentScene==0 && inside(x,y,20,20,exitButton)) System.exit(0);
+                else if(currentScene==3 && inside(x,y,1090,1,leftArrowButtonF)) SIMULATION_SPEED = SIMULATION_SPEED/10;
+                else if(currentScene==3 && inside(x,y,1160,1,rightArrowButtonF)) SIMULATION_SPEED = SIMULATION_SPEED*10;
                 volumeSlider.setVisible(currentScene==2);
                 spacecraftPanel.setVisible(currentScene==1);
                 enginePanel.setVisible(currentScene==3);
